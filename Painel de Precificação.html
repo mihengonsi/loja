@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel de Precificação — Ampla Facção</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600&display=swap');
+
+:root{
+  --bg: #0A0A0A;
+  --panel: #151515;
+  --white: #FFFFFF;
+  --gray: #B4B4B4;
+  --gray-dim: #6E6E6E;
+  --paper: #F5F5F3;
+  --paper-dim: #E2E2DE;
+  --ink: #101010;
+  --line: rgba(255,255,255,0.14);
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:
+    radial-gradient(1200px 600px at 15% -10%, rgba(255,255,255,0.05), transparent 60%),
+    radial-gradient(900px 500px at 100% 110%, rgba(255,255,255,0.04), transparent 60%),
+    var(--bg);
+  color:var(--white);
+  font-family:'Inter',sans-serif;
+  min-height:100vh;
+  padding:40px 24px 80px;
+}
+
+.wrap{max-width:1080px;margin:0 auto;}
+
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  flex-wrap:wrap;
+  gap:16px;
+  margin-bottom:36px;
+  border-bottom:1px solid var(--line);
+  padding-bottom:24px;
+}
+.eyebrow{
+  font-family:'Space Mono',monospace;
+  font-size:11px;
+  letter-spacing:0.18em;
+  text-transform:uppercase;
+  color:var(--gray);
+  margin:0 0 8px;
+}
+h1{
+  font-family:'Fraunces',serif;
+  font-weight:600;
+  font-size:clamp(28px,4vw,42px);
+  margin:0;
+  letter-spacing:-0.01em;
+  color:var(--white);
+}
+.sub{
+  font-size:13px;
+  color:var(--gray);
+  max-width:340px;
+  line-height:1.5;
+  text-align:right;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:1.05fr 0.95fr;
+  gap:28px;
+}
+@media (max-width:860px){ .grid{grid-template-columns:1fr;} }
+
+.panel{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:4px;
+  padding:28px;
+  position:relative;
+}
+.panel::before{
+  content:'';
+  position:absolute;
+  top:0;left:0;right:0;
+  height:3px;
+  background:linear-gradient(90deg,var(--white),transparent 70%);
+}
+
+.section-title{
+  font-family:'Space Mono',monospace;
+  font-size:11px;
+  letter-spacing:0.14em;
+  text-transform:uppercase;
+  color:var(--gray-dim);
+  margin:0 0 20px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.section-title::after{
+  content:'';
+  flex:1;
+  height:1px;
+  background:var(--line);
+}
+
+.field{margin-bottom:18px;}
+.field label{
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  font-size:13px;
+  color:var(--gray);
+  margin-bottom:8px;
+}
+.field label .val{
+  font-family:'Space Mono',monospace;
+  color:var(--white);
+  font-size:13px;
+}
+.field .hint{
+  font-size:11px;
+  color:var(--gray-dim);
+  margin-top:5px;
+  line-height:1.4;
+}
+
+input[type=number]{
+  width:100%;
+  background:var(--bg);
+  border:1px solid var(--line);
+  border-radius:3px;
+  padding:10px 12px;
+  color:var(--white);
+  font-family:'Space Mono',monospace;
+  font-size:15px;
+  outline:none;
+  transition:border-color .15s;
+}
+input[type=number]:focus{border-color:var(--white);}
+input[type=range]{
+  width:100%;
+  accent-color:var(--white);
+  height:4px;
+  margin-top:6px;
+}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+
+.bracket-box{
+  background:rgba(255,255,255,0.05);
+  border:1px solid rgba(255,255,255,0.25);
+  border-radius:3px;
+  padding:14px 16px;
+  margin-bottom:6px;
+}
+.bracket-box .bb-label{
+  font-family:'Space Mono',monospace;
+  font-size:10px;
+  letter-spacing:0.12em;
+  text-transform:uppercase;
+  color:var(--gray);
+  margin:0 0 8px;
+}
+.bracket-box .bb-range{
+  font-family:'Fraunces',serif;
+  font-size:19px;
+  color:var(--white);
+  margin:0 0 6px;
+}
+.bracket-box .bb-detail{
+  font-family:'Space Mono',monospace;
+  font-size:13px;
+  color:var(--gray);
+}
+
+.divider-note{
+  font-size:11px;
+  color:var(--gray-dim);
+  background:rgba(255,255,255,0.04);
+  border-left:2px solid var(--white);
+  padding:10px 12px;
+  border-radius:0 3px 3px 0;
+  margin:22px 0 4px;
+  line-height:1.5;
+}
+
+/* Receipt-style output */
+.receipt{
+  background:var(--paper);
+  color:var(--ink);
+  border-radius:4px;
+  padding:30px 26px;
+  font-family:'Space Mono',monospace;
+}
+.receipt-head{
+  text-align:center;
+  border-bottom:1px dashed rgba(16,16,16,0.35);
+  padding-bottom:16px;
+  margin-bottom:16px;
+}
+.receipt-head .label{
+  font-size:10px;
+  letter-spacing:0.16em;
+  text-transform:uppercase;
+  color:rgba(16,16,16,0.55);
+}
+.price-big{
+  font-family:'Fraunces',serif;
+  font-weight:700;
+  font-size:44px;
+  margin:6px 0 2px;
+  color:var(--ink);
+}
+.price-sub{font-size:11px;color:rgba(16,16,16,0.55);}
+
+.line-item{
+  display:flex;
+  justify-content:space-between;
+  font-size:12.5px;
+  padding:7px 0;
+  border-bottom:1px dashed rgba(16,16,16,0.18);
+}
+.line-item.total{
+  border-bottom:none;
+  border-top:1px solid rgba(16,16,16,0.4);
+  margin-top:6px;
+  padding-top:10px;
+  font-weight:700;
+  font-size:13.5px;
+}
+.line-item .name{color:rgba(16,16,16,0.75);}
+.line-item .amt{color:var(--ink);}
+
+.profit-line{
+  margin-top:14px;
+  padding-top:14px;
+  border-top:1px dashed rgba(16,16,16,0.35);
+}
+.profit-line .name{font-weight:700;color:var(--ink);}
+.profit-line .amt{font-weight:700;color:var(--ink);}
+
+/* stacked composition bar */
+.bar-wrap{margin-top:22px;}
+.bar-label{
+  font-size:10px;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  color:rgba(16,16,16,0.5);
+  margin-bottom:8px;
+}
+.bar{
+  display:flex;
+  width:100%;
+  height:22px;
+  border-radius:3px;
+  overflow:hidden;
+  border:1px solid rgba(16,16,16,0.3);
+}
+.bar div{height:100%;}
+.legend{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px 16px;
+  margin-top:10px;
+  font-size:10.5px;
+  color:rgba(16,16,16,0.65);
+}
+.legend span{display:flex;align-items:center;gap:5px;}
+.dot{width:8px;height:8px;border-radius:2px;display:inline-block;border:1px solid rgba(16,16,16,0.2);}
+
+.toggle-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:12px 0;
+  border-bottom:1px solid var(--line);
+}
+.toggle-row:last-of-type{border-bottom:none;}
+.toggle-info .t-name{font-size:13px;color:var(--gray);}
+.toggle-info .t-hint{font-size:11px;color:var(--gray-dim);margin-top:2px;}
+.switch{
+  position:relative;
+  width:40px;
+  height:22px;
+  flex-shrink:0;
+}
+.switch input{opacity:0;width:0;height:0;}
+.switch .slider{
+  position:absolute;
+  cursor:pointer;
+  top:0;left:0;right:0;bottom:0;
+  background:rgba(255,255,255,0.15);
+  border:1px solid var(--line);
+  border-radius:22px;
+  transition:.15s;
+}
+.switch .slider::before{
+  content:'';
+  position:absolute;
+  height:16px;width:16px;
+  left:2px;top:2px;
+  background:var(--gray);
+  border-radius:50%;
+  transition:.15s;
+}
+.switch input:checked + .slider{background:var(--white);border-color:var(--white);}
+.switch input:checked + .slider::before{transform:translateX(18px);background:var(--ink);}
+
+.warning{
+  margin-top:16px;
+  background:rgba(255,255,255,0.06);
+  border:1px solid rgba(255,255,255,0.4);
+  color:var(--white);
+  font-family:'Inter',sans-serif;
+  font-size:12.5px;
+  padding:12px 14px;
+  border-radius:3px;
+  line-height:1.5;
+}
+
+footer{
+  text-align:center;
+  margin-top:32px;
+  font-size:11px;
+  color:var(--gray-dim);
+  font-family:'Space Mono',monospace;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <p class="eyebrow">Ampla Facção · Ferramenta de precificação</p>
+      <h1>Painel de Precificação</h1>
+    </div>
+    <p class="sub">Calcula o preço de venda a partir do custo, para que todos os percentuais incidentes sobre o pedido sejam cobertos e a margem fique preservada.</p>
+  </header>
+
+  <div class="grid">
+
+    <!-- INPUT PANEL -->
+    <div class="panel">
+      <p class="section-title">Custo do produto</p>
+      <div class="field">
+        <label>Custo por peça (R$) <span class="val" id="v-custo">R$ 0,00</span></label>
+        <input type="number" id="custo" value="50" step="0.01" min="0">
+      </div>
+
+      <p class="section-title" style="margin-top:28px;">Taxas da Shopee <span style="text-transform:none;letter-spacing:0;">— faixa automática</span></p>
+      <div class="bracket-box">
+        <p class="bb-label">Faixa detectada pelo preço calculado</p>
+        <p class="bb-range" id="bb-range">—</p>
+        <p class="bb-detail" id="bb-detail">—</p>
+      </div>
+      <p class="divider-note">A faixa é escolhida automaticamente com base no preço de venda que o próprio cálculo gera — o painel testa a faixa, recalcula o preço, confere se ainda está dentro dela e ajusta até bater.</p>
+
+      <p class="section-title" style="margin-top:28px;">Impostos e custos operacionais (%)</p>
+      <div class="field">
+        <label>Imposto federal <span class="val" id="v-imposto">4%</span></label>
+        <input type="range" id="imposto" min="0" max="15" step="0.1" value="4">
+      </div>
+      <div class="field">
+        <label>Embalagens e combustível <span class="val" id="v-embalagem">1%</span></label>
+        <input type="range" id="embalagem" min="0" max="5" step="0.1" value="1">
+      </div>
+      <div class="field">
+        <label>Shopee Ads <span class="val" id="v-ads">2%</span></label>
+        <input type="range" id="ads" min="0" max="15" step="0.5" value="2">
+      </div>
+
+      <p class="section-title" style="margin-top:28px;">Margem de contribuição</p>
+      <div class="two-col">
+        <div class="field">
+          <label>Fixa (R$) <span class="val" id="v-margemfixa">R$ 20,00</span></label>
+          <input type="number" id="margemfixa" value="20" step="0.5" min="0">
+        </div>
+        <div class="field">
+          <label>Adicional s/ pedido <span class="val" id="v-margemvar">10%</span></label>
+          <input type="range" id="margemvar" min="0" max="40" step="0.5" value="10">
+        </div>
+      </div>
+
+      <p class="section-title" style="margin-top:28px;">Custos opcionais por pedido</p>
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <div class="t-name">Antecipação de pedidos</div>
+          <div class="t-hint">Adiciona 3,5% ao cálculo quando o pedido usa antecipação</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="antecipacao">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <div class="t-name">Campanha de publicidade</div>
+          <div class="t-hint">Adiciona 3,5% ao cálculo quando o anúncio participa de campanha</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="campanha">
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <!-- OUTPUT RECEIPT -->
+    <div class="panel" style="padding:0;background:transparent;border:none;">
+      <div class="receipt">
+        <div class="receipt-head">
+          <p class="label">Preço de venda sugerido</p>
+          <p class="price-big" id="preco-final">R$ 0,00</p>
+          <p class="price-sub">cobre custo, taxas e margem-alvo</p>
+        </div>
+
+        <div class="line-item"><span class="name">Custo do produto</span><span class="amt" id="out-custo">R$ 0,00</span></div>
+        <div class="line-item"><span class="name">Comissão Shopee</span><span class="amt" id="out-comissao">R$ 0,00</span></div>
+        <div class="line-item"><span class="name">Taxa fixa Shopee</span><span class="amt" id="out-taxafixa">R$ 0,00</span></div>
+        <div class="line-item"><span class="name">Imposto federal</span><span class="amt" id="out-imposto">R$ 0,00</span></div>
+        <div class="line-item"><span class="name">Embalagens e combustível</span><span class="amt" id="out-embalagem">R$ 0,00</span></div>
+        <div class="line-item"><span class="name">Shopee Ads</span><span class="amt" id="out-ads">R$ 0,00</span></div>
+        <div class="line-item" id="row-antecipacao" style="display:none;"><span class="name">Antecipação de pedidos</span><span class="amt" id="out-antecipacao">R$ 0,00</span></div>
+        <div class="line-item" id="row-campanha" style="display:none;"><span class="name">Campanha de publicidade</span><span class="amt" id="out-campanha">R$ 0,00</span></div>
+        <div class="line-item total"><span class="name">Total do preço</span><span class="amt" id="out-total">R$ 0,00</span></div>
+
+        <div class="profit-line line-item">
+          <span class="name">Margem de contribuição (lucro)</span>
+          <span class="amt" id="out-margem">R$ 0,00</span>
+        </div>
+
+        <div class="bar-wrap">
+          <p class="bar-label">Composição do preço</p>
+          <div class="bar" id="bar"></div>
+          <div class="legend" id="legend"></div>
+        </div>
+
+        <div class="warning" id="warning" style="display:none;"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>fórmula: preço = (custo + taxa fixa da faixa + margem fixa) ÷ (1 − soma dos percentuais, incluindo a comissão da faixa detectada)</footer>
+</div>
+
+<script>
+const ids = ['custo','imposto','embalagem','ads','margemfixa','margemvar'];
+const toggleIds = ['antecipacao','campanha'];
+const inputs = {};
+ids.forEach(id => inputs[id] = document.getElementById(id));
+const toggles = {};
+toggleIds.forEach(id => toggles[id] = document.getElementById(id));
+
+const fmt = n => 'R$ ' + n.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+const pct = n => n.toLocaleString('pt-BR', {maximumFractionDigits:1}) + '%';
+
+const ANTECIPACAO_PCT = 0.035;
+const CAMPANHA_PCT = 0.035;
+
+// Faixas oficiais de comissão da Shopee (2026)
+const BRACKETS = [
+  {label:'Até R$79,99',            min:0,     max:79.99,   comissao:0.20, fixa:4},
+  {label:'R$80 a R$99,99',         min:80,    max:99.99,   comissao:0.14, fixa:16},
+  {label:'R$100 a R$199,99',       min:100,   max:199.99,  comissao:0.14, fixa:20},
+  {label:'R$200 a R$499,99',       min:200,   max:499.99,  comissao:0.14, fixa:26},
+  {label:'Acima de R$500',         min:500,   max:Infinity,comissao:0.14, fixa:26}
+];
+
+function bracketForPrice(price){
+  for(const b of BRACKETS){ if(price >= b.min && price <= b.max) return b; }
+  return BRACKETS[BRACKETS.length-1];
+}
+
+const colors = {
+  custo: '#8E8E93',
+  comissao: '#D64545',
+  taxafixa: '#E8934A',
+  imposto: '#4A90D6',
+  embalagem: '#5FB878',
+  ads: '#9B59B6',
+  antecipacao: '#E0C341',
+  campanha: '#3AB6C4',
+  margem: '#1A1A1A'
+};
+const labels = {
+  custo: 'Custo',
+  comissao: 'Comissão',
+  taxafixa: 'Taxa fixa',
+  imposto: 'Imposto',
+  embalagem: 'Embalagem/comb.',
+  ads: 'Shopee Ads',
+  antecipacao: 'Antecipação',
+  campanha: 'Campanha',
+  margem: 'Margem'
+};
+
+function calc(){
+  const custo = parseFloat(inputs.custo.value) || 0;
+  const impostoPct = (parseFloat(inputs.imposto.value) || 0) / 100;
+  const embalagemPct = (parseFloat(inputs.embalagem.value) || 0) / 100;
+  const adsPct = (parseFloat(inputs.ads.value) || 0) / 100;
+  const margemFixaR = parseFloat(inputs.margemfixa.value) || 0;
+  const margemVarPct = (parseFloat(inputs.margemvar.value) || 0) / 100;
+  const antecipacaoOn = toggles.antecipacao.checked;
+  const campanhaOn = toggles.campanha.checked;
+  const antecipacaoPct = antecipacaoOn ? ANTECIPACAO_PCT : 0;
+  const campanhaPct = campanhaOn ? CAMPANHA_PCT : 0;
+
+  document.getElementById('v-custo').textContent = fmt(custo);
+  document.getElementById('v-imposto').textContent = pct(impostoPct*100);
+  document.getElementById('v-embalagem').textContent = pct(embalagemPct*100);
+  document.getElementById('v-ads').textContent = pct(adsPct*100);
+  document.getElementById('v-margemfixa').textContent = fmt(margemFixaR);
+  document.getElementById('v-margemvar').textContent = pct(margemVarPct*100);
+
+  document.getElementById('row-antecipacao').style.display = antecipacaoOn ? 'flex' : 'none';
+  document.getElementById('row-campanha').style.display = campanhaOn ? 'flex' : 'none';
+
+  const otherPct = impostoPct + embalagemPct + adsPct + margemVarPct + antecipacaoPct + campanhaPct;
+  const warningEl = document.getElementById('warning');
+
+  // resolve faixa de comissão por ponto fixo: chuta uma faixa, calcula o preço,
+  // confere se o preço ainda pertence a essa faixa; se não, troca de faixa e repete.
+  let bracket = BRACKETS[0];
+  let preco = 0;
+  let ok = true;
+  for(let i=0;i<25;i++){
+    const totalPct = otherPct + bracket.comissao;
+    if(totalPct >= 1){ ok = false; break; }
+    preco = (custo + margemFixaR + bracket.fixa) / (1 - totalPct);
+    const nextBracket = bracketForPrice(preco);
+    if(nextBracket === bracket) break;
+    bracket = nextBracket;
+  }
+
+  document.getElementById('bb-range').textContent = bracket.label;
+  document.getElementById('bb-detail').textContent = pct(bracket.comissao*100) + ' + ' + fmt(bracket.fixa);
+
+  if(!ok){
+    warningEl.style.display = 'block';
+    warningEl.textContent = 'A soma dos percentuais atingiu ou passou de 100% mesmo na faixa mais baixa de comissão. Reduza a margem ou os custos percentuais para calcular.';
+    document.getElementById('preco-final').textContent = '—';
+    ['custo','comissao','taxafixa','imposto','embalagem','ads','antecipacao','campanha'].forEach(k=>{
+      const el = document.getElementById('out-'+k);
+      if(el) el.textContent = '—';
+    });
+    document.getElementById('out-total').textContent = '—';
+    document.getElementById('out-margem').textContent = '—';
+    document.getElementById('bar').innerHTML = '';
+    document.getElementById('legend').innerHTML = '';
+    return;
+  }
+  warningEl.style.display = 'none';
+
+  const comissaoR = bracket.comissao * preco;
+  const taxafixa = bracket.fixa;
+  const impostoR = impostoPct * preco;
+  const embalagemR = embalagemPct * preco;
+  const adsR = adsPct * preco;
+  const antecipacaoR = antecipacaoPct * preco;
+  const campanhaR = campanhaPct * preco;
+  const margemVarR = margemVarPct * preco;
+  const margemTotalR = margemFixaR + margemVarR;
+
+  document.getElementById('preco-final').textContent = fmt(preco);
+  document.getElementById('out-custo').textContent = fmt(custo);
+  document.getElementById('out-comissao').textContent = fmt(comissaoR);
+  document.getElementById('out-taxafixa').textContent = fmt(taxafixa);
+  document.getElementById('out-imposto').textContent = fmt(impostoR);
+  document.getElementById('out-embalagem').textContent = fmt(embalagemR);
+  document.getElementById('out-ads').textContent = fmt(adsR);
+  document.getElementById('out-antecipacao').textContent = fmt(antecipacaoR);
+  document.getElementById('out-campanha').textContent = fmt(campanhaR);
+  document.getElementById('out-total').textContent = fmt(preco);
+  document.getElementById('out-margem').textContent = fmt(margemTotalR);
+
+  // composition bar
+  const parts = [
+    {key:'custo', val: custo},
+    {key:'comissao', val: comissaoR},
+    {key:'taxafixa', val: taxafixa},
+    {key:'imposto', val: impostoR},
+    {key:'embalagem', val: embalagemR},
+    {key:'ads', val: adsR},
+    {key:'antecipacao', val: antecipacaoR},
+    {key:'campanha', val: campanhaR},
+    {key:'margem', val: margemTotalR}
+  ];
+  const bar = document.getElementById('bar');
+  const legend = document.getElementById('legend');
+  bar.innerHTML = '';
+  legend.innerHTML = '';
+  parts.forEach(p=>{
+    if(p.val <= 0) return;
+    const w = (p.val / preco) * 100;
+    const seg = document.createElement('div');
+    seg.style.width = w + '%';
+    seg.style.background = colors[p.key];
+    seg.title = labels[p.key] + ': ' + fmt(p.val);
+    bar.appendChild(seg);
+
+    const item = document.createElement('span');
+    item.innerHTML = '<span class="dot" style="background:'+colors[p.key]+'"></span>' + labels[p.key] + ' ' + Math.round(w) + '%';
+    legend.appendChild(item);
+  });
+}
+
+ids.forEach(id => inputs[id].addEventListener('input', calc));
+toggleIds.forEach(id => toggles[id].addEventListener('change', calc));
+calc();
+</script>
+</body>
+</html>
